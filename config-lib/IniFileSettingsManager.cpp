@@ -109,15 +109,20 @@ bool IniFileSettingsManager::setString(const TCHAR *name, const TCHAR *value)
 // FIXME: Stub
 bool IniFileSettingsManager::getLong(const TCHAR *name, long *value)
 {
-  _ASSERT(FALSE);
-  return false;
+  StringStorage s;
+  if (!getString(name, &s)) {
+    return false;
+  }
+  *value = _ttol(s.getString());
+  return true;
 }
 
 // FIXME: Stub
 bool IniFileSettingsManager::setLong(const TCHAR *name, long value)
 {
-  _ASSERT(FALSE);
-  return false;
+  StringStorage s;
+  s.format(_T("%ld"), value);
+  return setString(name, s.getString());
 }
 
 bool IniFileSettingsManager::getBoolean(const TCHAR *name, bool *value)
@@ -184,18 +189,43 @@ bool IniFileSettingsManager::setByte(const TCHAR *name, char value)
   return setInt(name, value);
 }
 
-// FIXME: Stub
 bool IniFileSettingsManager::getBinaryData(const TCHAR *name, void *value, size_t *size)
 {
-  _ASSERT(FALSE);
-  return false;
+  StringStorage buffer;
+  if (!getString(name, &buffer)) {
+    return false;
+  }
+  const TCHAR *str = buffer.getString();
+  size_t capacity = *size;
+  size_t count = 0;
+  for (size_t i = 0; str[i] != 0 && str[i + 1] != 0 && count < capacity; i += 2) {
+    int byte = 0;
+    for (int k = 0; k < 2; k++) {
+      TCHAR c = str[i + k];
+      int digit = (c >= '0' && c <= '9') ? c - '0'
+        : (c >= 'a' && c <= 'f') ? c - 'a' + 10
+        : (c >= 'A' && c <= 'F') ? c - 'A' + 10 : -1;
+      if (digit < 0) {
+        return false;
+      }
+      byte = (byte << 4) | digit;
+    }
+    ((unsigned char *)value)[count++] = (unsigned char)byte;
+  }
+  *size = count;
+  return count > 0;
 }
 
-// FIXME: Stub
 bool IniFileSettingsManager::setBinaryData(const TCHAR *name, const void *value, size_t size)
 {
-  _ASSERT(FALSE);
-  return false;
+  const unsigned char *bytes = (const unsigned char *)value;
+  StringStorage hex;
+  for (size_t i = 0; i < size; i++) {
+    TCHAR pair[3];
+    _stprintf_s(pair, 3, _T("%02X"), bytes[i]);
+    hex.appendString(pair);
+  }
+  return setString(name, hex.getString());
 }
 
 void IniFileSettingsManager::getPrivateProfileString(const TCHAR *name,

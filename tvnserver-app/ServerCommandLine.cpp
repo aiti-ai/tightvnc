@@ -42,13 +42,18 @@ bool ServerCommandLine::parse(const CommandLineArgs *cmdArgs)
     { _T("/help"), NO_ARG },
     { _T("/h"), NO_ARG },
     { _T("/?"), NO_ARG },
-    { _T("-run"), NO_ARG }
+    { _T("-run"), NO_ARG },
+    { _T("-ini"), NO_ARG },
+    { _T("-ini-file"), NEEDS_ARG },
+    { _T("-registry"), NO_ARG },
+    { _T("-set"), NEEDS_ARG }
   };
 
   if (!CommandLine::parse(format, sizeof(format) / sizeof(CommandLineFormat), cmdArgs)) {
     return false;
   }
-  if (showHelp() && optionSpecified(_T("-run"))) {
+  if (showHelp() && (optionSpecified(_T("-run")) || optionSpecified(_T("-ini")) ||
+                     optionSpecified(_T("-ini-file")) || optionSpecified(_T("-set")))) {
     return false;
   }
 

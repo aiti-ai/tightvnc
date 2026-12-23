@@ -58,6 +58,20 @@ public:
   static Configurator *getInstance();
   static void setInstance(Configurator *conf);
 
+  //
+  // Controlled configuration (INI file + command-line overrides).
+  // App mode reads/writes <exe dir>\tvnserver.ini by default instead of the
+  // registry; the service keeps using HKLM unless an INI is requested.
+  //
+
+  /** Use this INI file (path != 0) or auto-detect tvnserver.ini next to the exe (path == 0). */
+  static void setIniFile(const TCHAR *path);
+  /** Force the registry even when an INI file exists. */
+  static void setForceRegistry(bool force);
+  /** Override one configuration value for this process (name as in the INI/registry). */
+  static void addOverride(const TCHAR *name, const TCHAR *value);
+  static void clearOverrides();
+
   void notifyReload();
 
   //
@@ -96,6 +110,9 @@ private:
 
   bool load(bool forService);
   bool save(bool forService);
+
+  /** INI path for this mode (empty = registry). */
+  static StringStorage iniFilePath(bool forService);
 protected:
 
   //

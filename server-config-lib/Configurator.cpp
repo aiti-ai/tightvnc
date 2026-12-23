@@ -24,6 +24,7 @@
 
 #include "win-system/Environment.h"
 #include "config-lib/RegistrySettingsManager.h"
+#include "config-lib/IniFileSettingsManager.h"
 
 #include "win-system/Registry.h"
 #include "win-system/RegistryKey.h"
@@ -31,8 +32,154 @@
 #include "Configurator.h"
 #include "tvnserver-app/NamingDefs.h"
 
+#include <map>
+
+namespace {
+
+// Controlled configuration state set from the command line before the
+// Configurator is constructed.
+StringStorage g_iniFile;
+bool g_iniAuto = false;
+bool g_forceRegistry = false;
+std::map<StringStorage, StringStorage> g_overrides;
+
+/** Reads command-line overrides first, then delegates to the real settings
+ *  manager. Only used while loading: save() never persists an override. */
+class OverrideSettingsManager : public SettingsManager
+{
+public:
+  OverrideSettingsManager(SettingsManager *inner) : m_inner(inner) {}
+
+  virtual bool isOk() { return m_inner->isOk(); }
+  virtual bool keyExist(const TCHAR *name) { return lookup(name) != 0 || m_inner->keyExist(name); }
+  virtual bool deleteKey(const TCHAR *name) { return m_inner->deleteKey(name); }
+
+  virtual bool getString(const TCHAR *name, StringStorage *storage)
+  {
+    const TCHAR *v = lookup(name);
+    if (v == 0) return m_inner->getString(name, storage);
+    storage->setString(v);
+    return true;
+  }
+  virtual bool setString(const TCHAR *name, const TCHAR *value) { return m_inner->setString(name, value); }
+
+  virtual bool getLong(const TCHAR *name, long *value)
+  { return getNumber(name, value, m_inner->getLong(name, value)); }
+  virtual bool setLong(const TCHAR *name, long value) { return m_inner->setLong(name, value); }
+
+  virtual bool getBoolean(const TCHAR *name, bool *value)
+  {
+    const TCHAR *v = lookup(name);
+    if (v == 0) return m_inner->getBoolean(name, value);
+    *value = _tcsicmp(v, _T("true")) == 0 || _ttoi(v) != 0;
+    return true;
+  }
+  virtual bool setBoolean(const TCHAR *name, bool value) { return m_inner->setBoolean(name, value); }
+
+  virtual bool getUINT(const TCHAR *name, UINT *value)
+  {
+    long n = 0;
+    if (!getNumber(name, &n, m_inner->getUINT(name, value))) return false;
+    if (lookup(name) != 0) *value = (UINT)n;
+    return true;
+  }
+  virtual bool setUINT(const TCHAR *name, UINT value) { return m_inner->setUINT(name, value); }
+
+  virtual bool getInt(const TCHAR *name, int *value)
+  {
+    long n = 0;
+    if (!getNumber(name, &n, m_inner->getInt(name, value))) return false;
+    if (lookup(name) != 0) *value = (int)n;
+    return true;
+  }
+  virtual bool setInt(const TCHAR *name, int value) { return m_inner->setInt(name, value); }
+
+  virtual bool getByte(const TCHAR *name, char *value)
+  {
+    const TCHAR *v = lookup(name);
+    if (v == 0) return m_inner->getByte(name, value);
+    *value = (char)_ttoi(v);
+    return true;
+  }
+  virtual bool setByte(const TCHAR *name, char value) { return m_inner->setByte(name, value); }
+
+  virtual bool getBinaryData(const TCHAR *name, void *value, size_t *size)
+  {
+    const TCHAR *v = lookup(name);
+    if (v == 0) return m_inner->getBinaryData(name, value, size);
+    // Hex string, two characters per byte (the same form the INI stores).
+    size_t cap = *size;
+    size_t n = 0;
+    for (size_t i = 0; v[i] && v[i + 1] && n < cap; i += 2) {
+      int byte = 0;
+      for (int k = 0; k < 2; k++) {
+        TCHAR c = v[i + k];
+        int d = (c >= '0' && c <= '9') ? c - '0'
+          : (c >= 'a' && c <= 'f') ? c - 'a' + 10
+          : (c >= 'A' && c <= 'F') ? c - 'A' + 10 : -1;
+        if (d < 0) return false;
+        byte = (byte << 4) | d;
+      }
+      ((unsigned char *)value)[n++] = (unsigned char)byte;
+    }
+    *size = n;
+    return n > 0;
+  }
+  virtual bool setBinaryData(const TCHAR *name, const void *value, size_t size) { return m_inner->setBinaryData(name, value, size); }
+
+private:
+  const TCHAR *lookup(const TCHAR *name)
+  {
+    std::map<StringStorage, StringStorage>::const_iterator it = g_overrides.find(StringStorage(name));
+    return it == g_overrides.end() ? 0 : it->second.getString();
+  }
+  bool getNumber(const TCHAR *name, long *out, bool innerOk)
+  {
+    const TCHAR *v = lookup(name);
+    if (v == 0) return innerOk;
+    *out = _ttol(v);
+    return true;
+  }
+
+  SettingsManager *m_inner;
+};
+
+} // namespace
+
 Configurator *Configurator::s_instance = NULL;
 LocalMutex Configurator::m_instanceMutex;
+
+void Configurator::setIniFile(const TCHAR *path)
+{
+  g_iniFile.setString(path ? path : _T(""));
+  g_iniAuto = (path == 0);
+}
+
+void Configurator::setForceRegistry(bool force) { g_forceRegistry = force; }
+
+void Configurator::addOverride(const TCHAR *name, const TCHAR *value)
+{
+  g_overrides[StringStorage(name)] = StringStorage(value);
+}
+
+void Configurator::clearOverrides() { g_overrides.clear(); }
+
+StringStorage Configurator::iniFilePath(bool forService)
+{
+  if (g_forceRegistry) return StringStorage(_T(""));
+  if (g_iniFile.getLength() > 0) return g_iniFile;
+  // Application mode is controlled by default; the service keeps HKLM unless
+  // an INI was requested explicitly.
+  if (forService && !g_iniAuto) return StringStorage(_T(""));
+  TCHAR module[MAX_PATH + 1];
+  module[0] = 0;
+  GetModuleFileName(NULL, module, MAX_PATH);
+  TCHAR *slash = _tcsrchr(module, _T('\\'));
+  if (slash != 0) slash[1] = 0;
+  StringStorage out(module);
+  out.appendString(_T("tvnserver.ini"));
+  return out;
+}
 
 Configurator::Configurator(bool isConfiguringService)
 : m_isConfiguringService(isConfiguringService), m_isConfigLoadedPartly(false),
@@ -96,9 +243,16 @@ bool Configurator::load(bool forService)
   if (forService && m_regSA != 0) {
     sa = m_regSA->getServiceSA();
   }
-  RegistrySettingsManager sm(rootKey, RegistryPaths::SERVER_PATH, sa);
-
-  isOk = load(&sm);
+  StringStorage ini = iniFilePath(forService);
+  if (ini.getLength() > 0) {
+    IniFileSettingsManager iniSm(ini.getString(), _T("server"));
+    OverrideSettingsManager ov(&iniSm);
+    isOk = load(&ov);
+  } else {
+    RegistrySettingsManager sm(rootKey, RegistryPaths::SERVER_PATH, sa);
+    OverrideSettingsManager ov(&sm);
+    isOk = load(&ov);
+  }
 
   notifyReload();
 
@@ -115,9 +269,14 @@ bool Configurator::save(bool forService)
   if (forService && m_regSA != 0) {
     sa = m_regSA->getServiceSA();
   }
-  RegistrySettingsManager sm(rootKey, RegistryPaths::SERVER_PATH, sa);
-
-  isOk = save(&sm);
+  StringStorage ini = iniFilePath(forService);
+  if (ini.getLength() > 0) {
+    IniFileSettingsManager iniSm(ini.getString(), _T("server"));
+    isOk = save(&iniSm);
+  } else {
+    RegistrySettingsManager sm(rootKey, RegistryPaths::SERVER_PATH, sa);
+    isOk = save(&sm);
+  }
 
   return isOk;
 }

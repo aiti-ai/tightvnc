@@ -36,6 +36,7 @@
 #include "tvnserver/resource.h"
 
 #include "win-system/RegistryKey.h"
+#include "server-config-lib/Configurator.h"
 
 TvnServerApplication::TvnServerApplication(HINSTANCE hInstance,
                                            const TCHAR *windowClassName,
@@ -63,6 +64,38 @@ int TvnServerApplication::run()
     WinCommandLineArgs cmdArgs(m_commandLine.getString());
     if (!parser.parse(&cmdArgs) || parser.showHelp()) {
       throw Exception(_T("Wrong command line argument"));
+    }
+
+    // Controlled configuration: INI file (app mode defaults to
+    // <exe dir>\tvnserver.ini) plus optional per-process overrides.
+    if (parser.optionSpecified(_T("-registry"))) {
+      Configurator::setForceRegistry(true);
+    } else {
+      StringStorage iniFile;
+      if (parser.optionSpecified(_T("-ini-file"), &iniFile)) {
+        Configurator::setIniFile(iniFile.getString());
+      } else if (parser.optionSpecified(_T("-ini"))) {
+        Configurator::setIniFile(0); // auto: tvnserver.ini next to the executable
+      }
+    }
+    for (int i = 0; ; i++) {
+      StringStorage key;
+      StringStorage arg;
+      if (!parser.getOption(i, &key, &arg)) {
+        break;
+      }
+      if (!key.isEqualTo(_T("-set"))) {
+        continue;
+      }
+      size_t eq = arg.findChar(_T('='));
+      if (eq == (size_t)-1 || eq == 0) {
+        throw Exception(_T("-set needs NAME=VALUE"));
+      }
+      StringStorage name;
+      StringStorage value;
+      arg.getSubstring(&name, 0, eq - 1);
+      arg.getSubstring(&value, eq + 1, arg.getLength() - 1);
+      Configurator::addOverride(name.getString(), value.getString());
     }
   } catch (...) {
     TvnServerHelp::showUsage();
