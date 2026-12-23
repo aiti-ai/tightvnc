@@ -5,7 +5,7 @@ Base: DukeyToo/tightvnc-server, tag v2.7.10 (commit a48d6f6), GPLv2.
 Toolchain used: VS2022 BuildTools 17.14, MSVC 14.44, Windows SDK 10.0.26100,
 x64 Release only (see build.cmd).
 
-All changes below are currently uncommitted working tree changes.
+All changes below are committed on top of upstream v2.7.10 (one commit per patch).
 
 
 1. Patch inventory
@@ -129,7 +129,7 @@ Not covered / known gaps:
       was reverted.
   [ ] A view port that resolves to 0x0 makes the server close the connection
       without any error message to the client.
-  [ ] Nothing is committed yet.
+  [x] Patches committed (one commit per patch).
 
 
 4. Upstreaming
@@ -193,3 +193,20 @@ Rules that keep the fork cheap to maintain:
 Effort: with ~50 lines of behaviour changes the fork is cheap; the expensive
 part is the build environment (SDK detection, MFC-less .rc, libjpeg x64), and
 that is already scripted in build.cmd.
+
+6. Release
+---------
+
+Tagging `v*` runs `.github/workflows/release.yml` on windows-2022:
+
+  1. `build.cmd x64 Release` (vswhere resolves MSBuild/vcvars; the highest
+     installed Windows 10/11 SDK is used unless SDKVER is set).
+  2. Package: `tvnserver-<tag>-win64.exe`, `tightvnc-server-<tag>-win64.zip`
+     (exe + LICENSE.txt + PATCHES.md) and `SHA256SUMS.txt`.
+  3. Publish them as GitHub release assets.
+  4. Mirror the release to Gitee (`scripts/publish-gitee.mjs`, needs the
+     `AITI_GITEE_TOKEN` repository secret; the job is skipped without it).
+
+Consumers download the exe on demand (justget: GitHub primary, Gitee
+mirror) instead of bundling it. The patched TightVNC is GPLv2: every release
+ships the license and this document, and the source is this repository.

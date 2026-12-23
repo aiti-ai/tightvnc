@@ -1,0 +1,77 @@
+name: Release
+
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Existing tag to (re)build and publish'
+        required: true
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: windows-2022
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Build tvnserver (x64 Release)
+        shell: cmd
+        run: build.cmd x64 Release
+
+      - name: Package
+        shell: pwsh
+        run: |
+          $tag = "${{ github.event_name == 'workflow_dispatch' && inputs.tag || github.ref_name }}"
+          $out = "dist"
+          New-Item -ItemType Directory -Force $out | Out-Null
+          $exe = "x64\Release\tvnserver.exe"
+          if (!(Test-Path $exe)) { throw "missing $exe" }
+          Copy-Item $exe "$out/tvnserver-$tag-win64.exe" -Force
+          Copy-Item LICENSE.txt $out/ -Force
+          Copy-Item PATCHES.md $out/ -Force
+          Compress-Archive -Path "$out/tvnserver-$tag-win64.exe", "$out/LICENSE.txt", "$out/PATCHES.md" `
+            -DestinationPath "$out/tightvnc-server-$tag-win64.zip" -Force
+          Get-ChildItem $out -File | Where-Object Name -ne 'SHA256SUMS.txt' | Get-FileHash -Algorithm SHA256 |
+            ForEach-Object { "$($_.Hash.ToLower())  $([IO.Path]::GetFileName($_.Path))" } |
+            Set-Content "$out/SHA256SUMS.txt"
+          Get-Content "$out/SHA256SUMS.txt"
+
+      - name: Publish GitHub release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ github.event_name == 'workflow_dispatch' && inputs.tag || github.ref_name }}
+          files: dist/*
+          generate_release_notes: true
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: dist
+          path: dist/
+
+  gitee:
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: dist
+          path: dist
+      - name: Mirror the release to Gitee
+        env:
+          AITI_GITEE_TOKEN: ${{ secrets.AITI_GITEE_TOKEN }}
+          TAG: ${{ github.event_name == 'workflow_dispatch' && inputs.tag || github.ref_name }}
+          GITEE_REPO: aiti-ai/tightvnc-server
+          GH_REPO: ${{ github.repository }}
+        run: |
+          if [ -z "$AITI_GITEE_TOKEN" ]; then
+            echo "AITI_GITEE_TOKEN is not configured - skipping the Gitee mirror"
+            exit 0
+          fi
+          node scripts/publish-gitee.mjs --tag "$TAG" --repo "$GITEE_REPO" --gh-repo "$GH_REPO" --assets dist
