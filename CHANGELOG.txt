@@ -1,0 +1,1316 @@
++----------------------------------------------------------------------------+
+|   This is a brief summary of changes introduced in each TightVNC release.  |
++----------------------------------------------------------------------------+
+
+* TightVNC 2.8.91 (November 27, 2026)
+
+  - Server for Windows: Fixed a crash reported after recent Windows updates.
+  Sending Ctrl+Alt+Del or switching to a Windows security prompt could show
+  an R6025 "Pure virtual function call" error on the remote computer, leave
+  the remote screen black, or disconnect the Viewer (bug #1678).
+
+  - Server for Windows: Fixed a crash that could occur if the server failed
+  while reconnecting to the Windows desktop (bug #1659). Fixed a hang that
+  could prevent the service from sharing the desktop. The server can now
+  resume screen updates after certain failures without a service restart.
+
+  - Server for Windows: Improved protection of shared log files (bug #1672).
+  Service and application logs now use separate folders under TightVNC2-Logs.
+  The server reports failures to open shared logs in the Windows Application
+  event log.
+
+  - Server for Windows: Fixed a bug that could make the server stop accepting
+  control connections after a single connection failed, leaving the tray
+  controls and Server settings unable to connect.
+
+  - Server for Windows: Fixed missing pixels in the remote mouse pointer
+  when the server uses Direct3D to share the screen.
+
+  - Viewer for Windows: Fixed several connection issues. A pending retry
+  could leak memory, cleaning up a failed incoming connection could crash
+  the Viewer, and invalid port numbers could be accepted.
+
+  - Viewer for Windows: Improved validation of screen sizes and pixel data
+  received from a remote server (bug #1670).
+
+  - Viewer for Windows: Fixed an integer overflow when receiving a long
+  remote desktop name or UTF-8 clipboard text.
+
+  - Viewer and Server for Windows: Fixed several file transfer issues. The
+  Viewer could show incorrect progress, get stuck on exit, or leave the
+  dialog disabled after a failed deletion. The server could return an
+  incomplete directory listing or leave a broken connection open.
+
+  - Installer for Windows: Checks the ownership and access permissions of
+  the old shared log location. Setup corrects unsafe directory ownership
+  and permissions and removes legacy logs whose access permissions do not
+  match the protected log settings.
+
+  - Installer for Windows: Corrected the visibility of the Windows Firewall
+  exception option in the full, Server-only, and Viewer-only installers.
+
+  - Packaging: Windows installers and source archives now include the
+  TightVNC release history in CHANGELOG.txt.
+
+  - Viewer and Server for Windows: A broad source code audit led to
+  additional fixes for crashes, hangs, and resource leaks. The fixes cover
+  problems such as threads starting or stopping in the wrong order, access
+  to objects after they were freed, and deadlocks.
+
+----------------------------------------------------------------------
+
+* TightVNC 2.8.90 (October 5, 2026)
+
+  - Viewer for Windows: Fixed a potential buffer overrun when processing invalid
+  Tight-encoded screen data. The Viewer now validates decompressed data sizes and
+  rejects empty compressed blocks before converting or drawing pixels.
+
+----------------------------------------------------------------------
+
+* TightVNC 2.8.89 (October 1, 2026)
+
+  - Viewer for Windows: Added checks for oversized framebuffers, RichCursor
+  updates, and Tight JPEG rectangles before allocating or decoding pixel data,
+  preventing integer overflows and unsafe memory access when processing invalid
+  data from a server.
+
+  - Viewer for Windows: Improved error messages when the server does not offer
+  a compatible authentication method.
+
+----------------------------------------------------------------------
+
+* TightVNC 2.8.88 (June 3, 2026)
+
+  - Server for Windows: Improved security of communication between the server
+  and its control application by generating unpredictable names for internal
+  communication channels.
+
+  - Server for Windows: Added validation of values returned by system functions
+  and additional checks of the internal server state, preventing potential
+  crashes and hangs during screen capture, cursor processing, and clipboard
+  operations (bugs #1660, #1661, #1662, #1663, and #1665).
+
+  - Server for Windows: Improved DLL loading security by allowing screen hook
+  libraries to be loaded only from the TightVNC installation directory or the
+  Windows system directory.
+
+  - Viewer for Windows: Fixed out-of-bounds memory access that could cause a
+  garbled display or a crash when processing invalid ZRLE-encoded screen data
+  (bug #1657).
+
+----------------------------------------------------------------------
+
+* TightVNC 2.8.87 (May 13, 2026)
+
+  - Server for Windows: Fixed operation in application mode for environments
+  with multiple simultaneous RDP sessions (bug #1647).
+
+  - Server for Windows: Increased maximum screen size (width or height) from
+  32,000 to 65,535 pixels.
+
+  - Server and Viewer for Windows: Fixed bugs in buffer size calculation when
+  receiving and converting clipboard data.
+
+  - Installer for Windows: The uninstaller now correctly removes the TightVNC
+  Service Control Application.
+
+----------------------------------------------------------------------
+
+* TightVNC 2.8.85 (June 17, 2024)
+
+  - Server for Windows: Fixed connection issues in Windows XP that were introduced by the previous
+    version.
+
+----------------------------------------------------------------------
+
+* TightVNC 2.8.84 (May 8, 2024)
+
+  - Server for Windows: Disabled the ability to connect to the control pipe via a network
+    connection (bug #1629).
+
+  - Server for Windows: Disabled the transmission of passwords through the pipe from the server to
+    the control application.
+
+  - Server for Windows: The server now only accepts control connections from processes launched
+    from the same path as the server itself (Windows Vista and later).
+
+----------------------------------------------------------------------
+
+* TightVNC 2.8.81 (May 2, 2023)
+
+  - Server for Windows: Support for the third-party ExtendedDesktopSize pseudo-encoding has been
+    removed due to incompatibility issues, complexity, and error-proneness. It has been replaced
+    with a similar TightVNC-specific protocol extension, the new DesktopConfiguration
+    pseudo-encoding, which allows users to choose a specific monitor in the viewer when a remote
+    host has multiple monitors connected. Multi-monitor handling will be implemented in next
+    versions of MightyViewer and Remote Ripple.
+
+  - Server for Windows: Fixed an issue with disabled file transfers in RDP connections.
+
+----------------------------------------------------------------------
+
+* TightVNC 2.8.79 (April 4, 2023)
+
+  - Server for Windows: Fixed an issue with file transfers that prevented them from working
+    correctly on Windows Server 2008 R2 and Windows 7 when using TightVNC versions from 2.8.75 to
+    2.8.78.
+
+----------------------------------------------------------------------
+
+* TightVNC 2.8.78 (March 17, 2023)
+
+  - Server for Windows: Added handling of the SetDesktopSize command, as lack of its support caused
+    TigerVNC viewer to crash.
+
+  - Viewer for Windows: Fixed an error in processing the ExtendedDesktopSize pseudo-encoding, which
+    caused flickering when working with TigerVNC server.
+
+  - Server for Windows: Fixed slow performance of the Direct3D screen grabber.
+
+  - Server and Viewer for Windows: Updated the zlib library to the latest version 1.2.13.
+
+----------------------------------------------------------------------
+
+* TightVNC 2.8.75 (February 6, 2023)
+
+  - Server and Viewer for Windows: Updated zlib and libjpeg libraries to their latest versions.
+    Note that older versions of zlib may have security flaws, so this may be an important reason
+    to upgrade TightVNC.
+
+  - Server for Windows: Added server-side support for special protocol extension allowing to
+    display individual monitors in multi-monitor systems. Multi-monitor handling will be
+    implemented in next versions of MightyViewer and Remote Ripple.
+
+  - Server for Windows: Fixed a bug causing the server to crash repeatedly (bug #1597).
+
+  - Server for Windows: Blocking file transfers while the system is locked.
+
+  - Server for Windows: Fixed a bug with network drives browsing in service mode.
+
+  - Server for Windows: Fixed a bug with using default configuration set instead of the proper one
+    when capturing screen contents in the service mode.
+
+  - Server for Windows: Fixed an issue with resetting the mouse cursor position when viewers
+    connected in the view-only mode.
+
+  - Server for Windows: Fixed a bug with User Query dialog window in RDP sessions.
+
+  - Server for Windows: Fixed a bug with tilde characters in Polish keyboard layout.
+
+  - Viewer for Windows: Added a workaround to work correctly with HMI panels made by Siemens PLC.
+
+  - Viewer for Windows: Fixed problems with clipboard operations when connected to several remote
+    desktops simultaneously.
+
+  - Server for Windows Installer: The installer now will not insist on setting an Administrative
+    Password.
+
+----------------------------------------------------------------------
+
+* TightVNC 2.8.63 (August 2, 2021)
+
+  - Server for Windows: Improved techniques of fast screen grabbing enabled in Windows 8 and later
+    versions of Windows.
+
+  - Server for Windows: Improved stability of sharing RDP sessions.
+
+  - Server for Windows: Fixed encoding of color cursors, which worked incorrectly for certain
+    cursor formats and shapes.
+
+  - Server for Windows: Fixed erroneous generation of extra character in Greek keyboard layout.
+
+  - Viewer for Windows: Fixed a security problem which could allow a specially crafted "evil"
+    server execute code on the viewer machine. Technically, the security issue was caused by a
+    buffer overrun in ZRLE decoder.
+
+----------------------------------------------------------------------
+
+* TightVNC 2.8.59 (December 17, 2020)
+
+  - Server for Windows: Fixed remote desktop updating problems with -sharedisplay and -sharerect
+    options. If the shared area was changed but its size remained the same, update did not happen.
+
+  - Server and Viewer for Windows: Details in EXE and DLL file properties have been updated. This
+    does not affect functionality in any way (bug #1539).
+
+----------------------------------------------------------------------
+
+* TightVNC 2.8.57 (December 1, 2020; limited distribution release)
+
+  - Server for Windows: Fixed a bug arising on certain video hardware configurations that might
+    cause the server to crash on accepting new connections (bug #1535).
+
+  - Server for Windows: Fixed a problem with restoring custom wallpaper after all viewers
+    disconnect, when using the option "Hide desktop wallpaper" (bugs #1505, #1100).
+
+  - Server for Windows: Made minor user interface improvements (almost not noticeable to a normal
+    user).
+
+  - Installer for Windows: Fixed a problem with a configuration form shown during installation
+    which could not be closed properly via the Task Manager.
+
+----------------------------------------------------------------------
+
+* TightVNC 2.8.55 (November 26, 2020)
+
+  - Server and Viewer for Windows: Reverted recent changes in processing keyboard events that
+    caused keyboard-related problems in version 2.8.53 (bugs #1530, #1531, #1532, #1533).
+
+  - Server and Viewer for Windows: Fixed a build problem that caused compatibility problems with
+    certain versions of VNC software, due to using wrong protocol extension (bug #1534).
+
+  - Server and Viewer for Windows: Improved text labels and layout of elements in a number of
+    screen forms.
+
+  - Server for Windows: Connecting to RDP sessions is now disabled by default and should be enabled
+    explicitly, as sharing some virtual session instead of the main screen is probably not
+    something a user would expect by default.
+
+  - Server for Windows: Fixed a minor resource leak (although it did not seem to cause any problems
+    during normal operation).
+
+----------------------------------------------------------------------
+
+* TightVNC 2.8.53 (November 17, 2020)
+
+  - Server and Viewer for Windows: Added support for Unicode clipboard transfers (UTF-8). The
+    latest public version of the standard RFB protocol (3.8) does not support Unicode text, so we
+    implemented this via a new TightVNC protocol extension. This feature will work when supported
+    at both ends of the connection.
+
+  - Server for Windows: Added support for Echo messages to let viewer software check responsiveness
+    of a server. This may be used for detecting network failures faster when there is no other
+    traffic between Server and Viewer, and will work only with viewers that support and use this
+    new protocol extension. Echo messages will be supported in our latest SDKs but normal TightVNC
+    Viewer does not use them yet.
+
+  - Server for Windows: Protection against brute-force attacks has been improved. Previously, the
+    server allowed no more than 10 authentication failures per 30 seconds from the same IP address.
+    Now the algorithm is more complicated: 1-second timeouts after 2 attempts, 1-minute timeouts
+    after 8 attempts, and 1-hour timeouts after 14 attempts. In other words, it would allow no more
+    than 38 authentication attempts within 24 hours per one IP address.
+
+  - Server for Windows: Now it's possible to connect to an active RDP session.
+
+  - Server for Windows: Performance has been improved in modern Windows systems (starting with
+    Windows 8). Dragging windows over the desktop should render many times faster, due to the added
+    support of CopyRect encoding with Direct3D and Desktop Duplication APIs.
+
+  - Server for Windows: Performance of file transfers has been improved. In particular, listing
+    contents of large folders should become much faster.
+
+  - Server for Windows: Fixed a crash in server running in application mode that could happen when
+    Windows shows UAC (User Account Control) pop-up prompts. This problem is specific to reverse
+    server-to-client connections (bug #1507).
+
+  - Server for Windows: Fixed clipboard transfers. In certain cases, the server did not send
+    clipboard contents to viewers since it wrongly decided there were no clipboard updates for
+    those particular viewers (bug #1403).
+
+  - Server for Windows: Fixed crash for large displays, with total resolution over 134 millions of
+    pixels, e.g. 16384 x 8192 and more.
+
+  - Server for Windows: Potentially fixed incorrect handling of mouse cursors on certain Matrox
+    video cards.
+
+  - Server for Windows: Fixed a memory leak (rather a potential one which would not show up during
+    normal operation).
+
+  - Installer for Windows: New "ServiceOnly" configuration option has been added, to prevent
+    TightVNC Server from starting in application mode.
+
+  - Viewer for Windows: Fixed AltGr handling for Korean keyboard layout.
+  
+----------------------------------------------------------------------
+
+* TightVNC 2.8.27 (October 15, 2019)
+
+  - Server for Windows: Fixed server crash on changing window size when sharing
+    one particular window with -sharewindow option (bug #1475).
+
+  - Server for Windows: Fixed problems with generating incorrect symbols with
+    certain national keyboard layouts, e.g. when pressing "3" in Turkish layout
+    and "6" in Portugese Brazilian ABNT2 layout (bugs #1482, #1458).
+
+  - Server for Windows: Fixed problem with sending black screen when a viewer
+    requests 16-bit or 8-bit colors with big-endian byte order (bug #1473).
+
+  - Server for Windows: Fixed an issue with mouse cursor jumping to the top
+    left corner of the screen on requesting full screen update.
+
+  - Viewer for Windows: Added support of Romanian diacritical marks.
+
+  - Viewer for Windows: Fixed a problem of adding extra null character when
+    transferring text data from clipboard (bug #1485).
+
+  - Viewer for Windows: Fixed incorrect handling of the -mousecursor
+    command-line option (bug #1457).
+
+----------------------------------------------------------------------
+
+* TightVNC 2.8.23 (July 4, 2019)
+
+  - Server for Windows: Implemented an adaptive algorithm for improving image
+    quality by re-transmitting static screen areas using lossless compression.
+
+  - Server for Windows: Added option to disable screen reading through Direct3D
+    API.
+
+  - Server for Windows: Fixed lockup after execution of the command
+    -controlservice -sharewindow.
+
+  - Server for Windows: Fixed slowdown while copying screen data through
+    Direct3D API in multi-monitor configurations.
+
+  - Server for Windows: Fixed slowdown while searching video windows by a class
+    name.
+
+  - Server for Windows: Fixed a descriptor leak (low severity).
+
+  - Viewer for Windows: Fixed incorrect character transmission in Swedish
+    keyboard layout.
+
+  - Viewer for Windows: Added new -logpath command line option.
+
+----------------------------------------------------------------------
+
+* TightVNC 2.8.11 (March 20, 2018)
+
+  - Server for Windows: Implemented performance improvements that may
+    notably increase update speed and optimize CPU usage.
+
+  - Viewer for Windows: Fixed a problem that might cause the viewer to
+    continue sending keyboard events even after minimizing a full-screen
+    window (bug #1433).
+
+  - Viewer for Windows: Fixed an incorrect calculation in keyboard handling,
+    which unlikely caused any problems though (bug #1422).
+
+  - Source Code for Windows (Server and Viewer): Migrated to Visual Studio
+    2015 and MSBuild tool set as the primary build environment.
+
+----------------------------------------------------------------------
+
+* TightVNC 2.8.8 (March 14, 2017)
+
+  - Installer for Windows: Fixed a problem which caused errors in handling
+    installation parameters (bug #1408).
+
+----------------------------------------------------------------------
+
+* TightVNC 2.8.7 (February 8, 2017; limited release)
+
+  - Server for Windows: Fixed the bug causing the "Connection has been
+    gracefully closed" problem (bug #1386).
+
+----------------------------------------------------------------------
+
+* TightVNC 2.8.6 (December 29, 2016; limited release)
+
+  - Server for Windows: Fixed a problem of connecting to Windows 2003 Server
+    after conneting via RDP.
+
+  - Server for Windows: Added extra diagnostics for the "Connection has been
+    gracefully closed" bug (bug #1386).
+
+----------------------------------------------------------------------
+
+* TightVNC 2.8.5
+
+  - Server for Windows: Fixed minor resource leaks (GuiThread and SocketIPv4
+    objects did not always closed all their handles properly).
+
+  - Server for Windows: Built-in Java Viewer updated to its latest version
+    (2.8.3).
+
+----------------------------------------------------------------------
+
+* TightVNC 2.8.4 (limited release)
+
+  - Server for Windows: Fixed server crash on some Windows 7 systems. Finally,
+    the bug introduced in version 2.8.2 is fixed for all Windows 7 computers.
+
+  - Server for Windows: Fixed a bug that could make the server crash after a
+    client has disconnected.
+
+  - Source Code for Windows (Server and Viewer): Changed output directory
+    structure in internal build scripts (the changes do not affect distribution
+    packages).
+
+----------------------------------------------------------------------
+
+* TightVNC 2.8.3 (limited release)
+
+  - Server for Windows: Fixed server crash on Windows 7 introduced in version
+    2.8.2.
+
+  - Java Viewer: Fixed a problem when the viewer did not start in applet mode
+    (bug #1390).
+
+----------------------------------------------------------------------
+
+* TightVNC 2.8.2
+
+  - Server for Windows: Added support for "IdleTimeout" registry key which
+    specifies how many seconds to wait for mouse or keyboard events. If there
+    was no activity from a client during the specified timeout, the
+    corresponding client will be disconnected. The value 0 (DWORD) stands for
+    no timeout at all (stay connected forever), and that's the default setting.
+    This setting is not configurable from the user interface.
+
+  - Server for Windows: Improved handling for screen orientation changes.
+
+  - Server for Windows: Significantly improved screen reading performance on
+    Windows 8 with multiple monitors (bug #1324).
+
+  - Server for Windows: Fixed a problem with the Alt key becoming stuck in the
+    pressed state after Alt-Tab switching in Windows 8 (bugs #1341, #1311,
+    #1303, #1302).
+
+  - Server for Windows: Fixed built-in HTTP server crash on Windows XP and
+    Windows 7 when the request URL includes parameters (bug #1344).
+
+  - Server for Windows: Fixed a rare problem triggered when a server shares one
+    display in multi-monitor configuration, with more than one viewer
+    connected. If a user on the server changed the focus to other display, the
+    viewers could see the active windows from the other display on top of the
+    shared display and everything became messy.
+
+  - Server for Windows: Fixed server-side clipboard handling. After receiving
+    clipboard contents from a client, the server could return the same
+    clipboard data back to the same client, and clipboard could be damaged on
+    the viewer side (bug #1255).
+
+  - Server and Viewer for Windows: Fixed a bug with truncating data from
+    clipboard, due to an error in calculating text length in Unicode/ANSI
+    conversions (bug #1337).
+
+  - Viewer for Windows: Fixed possible memory access violation caused by
+    incorrect calculation of buffer size in the StringStorage object
+    (bug #1356).
+
+  - Viewer for Windows: Fixed a bug with deleting random characters from the
+    host:port string. The bug was caused by incorrect calculation of the number
+    of Unicode characters (bug #1349).
+
+  - Viewer for Windows: Fixed problems with Shift, Alt and Ctrl keys getting
+    locked in the pressed state on switching from the viewer window to other
+    applications (bugs #1360, #1329, #1174).
+
+  - Viewer for Windows: Fixed a problem which prevented from connecting to a
+    Dispatcher using big ID numbers (ID >= 2147483648).
+
+  - Viewer for Windows: A typo has been fixed in the warning window shown on
+    entering the full-screen mode (bug #1270).
+
+  - Server and Viewer for Windows: Removed libjpeg-turbo library in favor of
+    the standard libjpeg. The accelerated library did not show major
+    performance improvements in typical situations but introduced questionable
+    requirements on the hardware and the compiler. The codebase goes
+    cross-platform, so we chose to get rid of such dependencies.
+
+  - Java Viewer: Added new -showConnectionDialog command-line option. Set to
+    "No" if you do not want to show initial connection dialog. Default: "Yes".
+
+  - Java Viewer: Fixed an issue that resulted in error message "Value too long"
+    (bug #1379).
+
+  - Java Viewer: Increased Java compatibility requirement, now it requires Java
+    1.7 (previous versions required Java 1.6).
+
+----------------------------------------------------------------------
+
+* TightVNC 2.8.1 (limited release)
+
+  - Server for Windows: Supporting screen orientation changes on the fly (this
+    resolves bugs #1366, #1339, #1335 as well).
+
+  - Server for Windows: Fixed a bug with running on Windows Server 2003, where
+    TightVNC Server could stop accepting connections until the system is
+    rebooted.
+
+  - Server for Windows: Added an option to specify a list of rectangles to be
+    treated as video and sent to viewers with minimal delays. Rectangles are
+    specified by their screen coordinates in the Video tab in the TightVNC
+    Server's Configuration window. Normally, this option is not very useful,
+    it's rather for using TightVNC in specialized environments.
+
+  - Server for Windows: When sharing just one application (-shareapp
+    command-line option), do not pass remote keyboard input to other apps.
+
+  - Server for Windows: Documented the -shareapp command-line option in the
+    tvnserver /? output.
+
+  - Server and Viewer for Windows: Implemented support for Dispatcher (it acts
+    as a proxy between servers and viewers and allows connecting to servers not
+    directly accessible from the Internet). Dispatcher is available separately,
+    under commercial licenses only.
+
+  - Java Viewer: Switched to a different library for supporting SSH tunneling
+    (now using Trilead SSH-2 instead of JSch).
+
+  - Java Viewer API: Introducing several APIs and corresponding JAR libraries
+    for using parts of the viewer as an SDK (software development kit).
+
+  - Java Viewer API: Generating Javadoc documentation for the SDK APIs.
+
+  - Java Viewer API: Added an simple example on using the SDK APIs.
+
+----------------------------------------------------------------------
+
+* TightVNC 2.8.0 (limited release, Java Viewer only)
+
+  - Java Viewer: Added support for TightVNC Dispatcher (a special proxy-type
+    software that connects servers and viewers from different networks that may
+    not be accessible directly).
+
+  - Java Viewer: Implemented key-based SSH authentication. Files with SSH keys
+    should be created in OpenSSH format, in $HOME/.ssh directory.
+  
+  - Java Viewer: Added better application icons.
+
+  - Java Viewer: Improved support for OS X, added support for DockerIcon.
+
+  - Java Viewer: Significantly improved rendering performance on Apple Macs
+    with Retina displays.
+
+  - Java Viewer API: Improved API for simplifying integration of the viewer
+    into customer applications.
+
+  - Java Viewer API: Added public API methods for choosing compression level,
+    toggling view-only mode, and sending various protocol messages to server.
+
+  - Java Viewer API: Computing transfer rate between client and server, making
+    this data available via a public API.
+
+  - Java Viewer API: Added support for sending client messages
+    "VideoRectangleSelection" and "VideoFreeze" (TightVNC extensions) from the
+    API.
+
+  - Java Viewer: Conforming to new applet security requirements introduced in
+    Java versions 7u25 and 7u51.
+
+  - Java Viewer: Improved compatibility with built-in server of OS X. Provided
+    a workaround for supporting 8-bit pixel formats (and formats with less than
+    8 bits) that were represented incorrectly by the OS X.
+
+  - Java Viewer: Implemented new infrastructure for supporting different tunnel
+    types (TightVNC extensions of the RFB protocol).
+
+  - Java Viewer: Fixed a crash in ZRLE decoder when decompressing data from a
+    built-in server of OS X.
+
+  - Java Viewer: Fixed crashing on reading erroneous "color depth" and "bits
+    per pixel" values in pixel format description.
+
+  - Java Viewer: Fixed a bug with disconnecting on receiving clipboard contents
+    from the server.
+
+  - Java Viewer: Fixed a problem with disappearing controls while zooming out
+    in the full-screen mode (bug #1267)
+
+  - Java Viewer: Fixed a bug with endless loop in the full-screen mode
+    (bug #1268)
+
+  - Java Viewer: Refactored and fixed the source code in various places to
+    eliminate warnings of code analysers.
+    
+----------------------------------------------------------------------
+
+* TightVNC 2.7.10 (July 19, 2013)
+
+  - Server for Windows: Now all displays are shown in Viewer when monitors are
+    connected to different graphics cards, rather then showing only one.
+
+  - Server for Windows: No more cursor disappearing or freezing when an
+    application window controlled remotely is dragged by its title bar.
+
+  - Viewer for Windows: Added detection of a Windows key press (alone or in
+    combination with other keys), as well as Alt-Tab combination in the
+    full-screen mode.
+
+  - Viewer for Windows: Improved a File transfer window: file listing in the
+    directory is now case insensitive.
+
+  - Viewer for Windows: Added sorting of files by Name, Size or date Modified
+    either in ascending or descending order.
+
+  - Server and Viewer: Performance gain is achieved when TightVNC encoding is
+    used due to accelerated JPG encoding and decoding. It is noticeable mostly
+    on old hardware configurations.
+
+----------------------------------------------------------------------
+
+* TightVNC 2.7.7 (June 6, 2013)
+
+  - Server for Windows: Fixed a bug with multi-monitor configurations running
+    on Windows 8. The main display can be safely set to any monitor in a row or
+    column.
+
+  - Server for Windows: On Windows 8, data is no longer corrupted when the
+    screen resolution is not divided by four (native resolution for some
+    laptops).
+
+  - Server for Windows: No more issues on the Server side when a zero
+    compression level is set in the Viewer settings (Options / Set custom
+    compression level / level: 0).
+
+  - Server for Windows: Fixed incompatibility with older versions of TightVNC
+    Viewer (1.3.10).
+
+  - Viewer for Windows: Fixed a keyboard bug: it stopped working after a file
+    transfer window is opened.
+
+----------------------------------------------------------------------
+
+* TightVNC 2.7.3 (May 24, 2013)
+
+  - Server for Windows: Improved performance when the remote desktop is shown
+    in its original size. Moreover, the image quality is now improved in case
+    pixel-size checkerboard patterns are used.
+
+  - Server for Windows: Fixed an issue on connection to a server from a
+    built-in remote desktop client on Mac.
+
+  - Server for Windows: You can safely change screen properties (resolution,
+    etc.) on the server running on Windows.
+
+  - Server for Windows: No more bad desktop size issues if the server is
+    running on Windows 7 (SP1) or Windows Server 2008 (SP1) while there are no
+    drivers installed. A server can be run on a virtual machine as well.
+
+  - Server for Windows: Added more verbose logging (when a logging level is set
+    to 9).
+
+  - Server for Windows: Optimized Tight encoding to work faster.
+
+  - Server for Windows: Increased speed of ZRLE encoding up to 25%.
+
+  - Java Viewer: Fixed a compatibility issue with non-TightVNC servers (Mac
+    remote desktop, UltraVNC) when ZRLE encoding is used.
+
+  - Java Viewer: Optimized memory usage when Tight or ZRLE encoding is used.
+
+----------------------------------------------------------------------
+
+* TightVNC 2.7.1 (April 23, 2013)
+
+  - Server for Windows: If a server is running on Windows 8, remote desktop
+    screen is updated much faster.
+
+  - Server for Windows: Now it is possible to show a single application rather
+    than the whole remote desktop. For that, run a server with a -shareapp
+    command-line option and pass a running process ID as its argument.
+
+  - Server for Windows: Now it is possible to password protect access to server
+    settings (by default, they are accessible once the server is running). It
+    is required to enter an administrative password to make any changes when
+    "Ask password for each operation" is checked in the Administration tab.
+
+  - Server for Windows: Added ZRLE and RRE encoding support.
+
+  - Server for Windows: Fixed issues when Extra Ports are used: now clients can
+    safely establish connection to a server.
+
+  - Server for Windows: When a client has disconnected, pressed key states are
+    reset on the server side.
+
+  - Server for Windows: Fixed an issue with drawing of a cursor on the server
+    side when Let remote server deal with cursor option is enabled in the
+    Viewer settings. Transparency issues for a cursor are also fixed.
+
+  - Server for Windows: Fixed a bug with desktop size after the screen DPI is
+    changed.
+
+  - Server for Windows: Invalid JPG data now leads to error throwing rather
+    than crashing.
+
+  - Server for Windows: Fixed a bug with queued and non-sent updates on desktop
+    changes.
+
+  - Server for Windows: Fixed a missing system libraries error on Windows 2003
+    (sometimes wtsapi32.dll or psapi.dll could not be found).
+
+  - Viewer for Windows: Now it is possible to change the port the Viewer
+    listens on (in the Listening mode) and reconnect to the server right on the
+    fly.
+
+  - Viewer for Windows: Now Viewer can successfully connect to servers that
+    require RFB protocol 4.0 or higher (in fact, RFB 3.8 will be used to
+    establish connection).
+
+  - Viewer for Windows: If minimized, a full-screen window is now restored as a
+    full-screen application rather than a windowed one.
+
+  - Viewer for Windows: Ctrl + M command is now applicable when in the
+    full-screen mode.
+
+  - Viewer for Windows: Now correct resolution is reported in the Connection
+    Info window when a remote screen size is not divided by 4.
+
+  - Viewer for Windows: Fixed invalid memory allocations that caused Viewer to
+    crash when a Tight or ZRLE decoder is used.
+
+  - Viewer for Windows: Fixed a bug with VNC session files if a port is less
+    than 100.
+
+  - Viewer for Windows: Fixed grayscale color issue (instead of a full color)
+    when a Tight decoder is used.
+
+  - Viewer for Windows: Fixed rare mouse scrolling issues.
+
+  - Viewer for Windows: Fixed memory leaking when incorrect JPG data is
+    received.
+
+  - Viewer for Windows: Fixed a bug when Viewer cannot connect to a server
+    (with Windows XP or Windows 2003) with a Unicode name.
+
+  - Viewer for Windows: Now a file transfer dialog can be in the background.
+
+  - Source Code for Windows (Server and Viewer): Added dependencies from
+    Windows 8 SDK. Now the source code can be built in Windows 7, Windows
+    Server 2008 R2, Windows 8 and Windows Server 2012.
+
+  - Source Code for Windows (Server and Viewer): Fixed issues with a Visual
+    Studio 2010 project file.
+
+  - Source Code for Windows (Server and Viewer): Fixed a thread-related
+    deadlock when waiting for a thread to start.
+
+  - Source Code for Windows (Server and Viewer): Fixed a bug with image
+    corruption when multiple clients are connected to a server (due to the
+    refactored Server code).
+
+  - Source Code for Windows (Server and Viewer): Fixed issues with string
+    loading from *.rc files in non-Unicode builds.
+
+  - Source Code for Windows (Server and Viewer): Added correct error handling
+    on Server or Viewer crashing (a proper message is now shown).
+
+  - Source Code for Windows (Server and Viewer): zlib library is updated to
+    version 1.2.7.
+
+----------------------------------------------------------------------
+
+* TightVNC 2.7.0 (April 17, 2013; Java Viewer only)
+
+  - Java Viewer: Start-up dialog window is now shown on the task bar: it can be
+    closed, switched to, etc.
+
+  - Java Viewer: When Java Viewer is embedded into HTML code, it connects to
+    the specified server instead of allowing a user to choose a custom one.
+
+  - Java Viewer: No more toolbar disappearing when a server has an VNC password
+    set.
+
+  - Java Viewer: Fixed non-working key combinations with Ctrl.
+
+  - Java Viewer: Fixed memory leaking issues when reestablishing connection to
+    the same server.
+
+  - Java Viewer: If the sever desktop is smaller than the Viewer window, gray
+    is used to color the empty space.
+
+----------------------------------------------------------------------
+
+* TightVNC 2.6.4 (November 20, 2012)
+
+  - Installer for Windows: Fixed a problem where TightVNC Server was registered
+    as a Windows service, despite that was disabled via the MSI property
+    SERVER_REGISTER_AS_SERVICE.
+
+  - Server for Windows: New version of the built-in Java Viewer (version 2.6.2).
+
+  - Server for Windows: Refactored the desktop architecture (no changes in the
+    functionality).
+
+  - Viewer for Windows: A number of improvements in full screen mode.
+
+  - Viewer for Windows: Fixed a problem where the viewer could hang up or crash
+    after disconnect.
+
+  - Viewer for Windows: Fixed minor errors in Tight decoder.
+
+----------------------------------------------------------------------
+
+* TightVNC 2.6.2 (November 15, 2012; Java Viewer only)
+
+  - Java Viewer: Now Java Viewer has two configurations: with and without
+    built-in SSH tunneling.
+
+  - Java Viewer: Added "Clear History" button to the Connection dialog.
+
+  - Java Viewer: Added support for Local Mouse Cursor Shapes: dot cursor 
+    (default), small dot cursor, system default cursor, no cursor.
+
+  - Java Viewer: Viewport zoom property is now saved with connection history
+    options.
+
+  - Java Viewer: Fixed hang-up on connecting to an out-of-range port number.
+
+  - Java Viewer: Fixed the width of the Host combobox control on the Connection
+    dialog.
+
+  - Java Viewer: Fixed a problem with the button panel when it did not render
+    properly when starting the viewer in full screen mode for the first time.
+
+----------------------------------------------------------------------
+
+* TightVNC 2.6.0 (September 19, 2012)
+
+  - Installer for Windows: New USEMIRRORDRIVER MSI property.
+
+  - Installer for Windows: Now the installer offers setting/changing passwords
+    at the end of each installation.
+
+  - Installer for Windows: The passwords were not deleted from the registry if
+    the options "do not use ... authentication" were selected or the
+    corresponding properties were set to -1.
+
+  - Server for Windows: Fixed a crash of TightVNC Server in a service mode on
+    system reboot. A crash dialog appeared on Windows shutdown when the server
+    had connected clients.
+
+  - Server for Windows: Fixed the Apply button behavior in the Configuration
+    window. It stayed disabled when "Use mirror driver" setting had been
+    changed.
+
+  - Server for Windows: Fixed mapping of additional TCP ports to specified
+    screen area with negative coordinates.
+
+  - Server for Windows: Fixed -sharerect command-line option. It did not work
+    properly with negative coordinates.
+
+  - Viewer for Windows: Improved performance of TightVNC Viewer for Windows.
+  
+  - Viewer for Windows: TightVNC Viewer window now adjusts when changing
+    viewport scale.
+
+  - Viewer for Windows: Now, the pointer position is sent to a remote server
+    only if it has actually changed.
+  
+  - Viewer for Windows: The screen is now updated not at once but gradually,
+    if the encoding is "Raw" and shared screen area is large.
+
+  - Viewer for Windows: Now, a list of files can be sorted by name, size and
+    modification time in File Transfer system.
+
+  - Viewer for Windows: Fixed occasional slow remote screen rendering.  
+
+  - Viewer for Windows: Fixed connection option saving.
+
+  - Viewer for Windows: Fixed scroll bar in history combobox - it was always
+    hidden.
+
+  - Viewer for Windows: Fixed Ctrl and Alt key handling. Sometimes the state
+    of Ctrl and Alt buttons on the viewer toolbar did not correspond to the
+    actual state of the hardware keys.
+
+  - Viewer for Windows: Fixed unexpected behavior of the viewer. The viewer
+    quit silently if the user entered incorrect VNC authentication password.
+
+  - Viewer for Windows: Fixed the button "Listening mode" accessibility after
+    closing listening daemon.
+
+  - Java Viewer: Added built-in SSH tunneling via the JSch library.
+
+  - Java Viewer: Added maintenance of connection history and connection options.
+  
+  - Java Viewer: Added autocomplete the connection form with the parameters of
+    the most recent connection.
+
+  - Java Viewer: Fixed a problem with erroneous message ("Connection error:
+    cannot write 16 bytes") appearing after pressing Close in the authentication
+    dialog.
+
+  - Java Viewer: Fixed a bug with the viewer not showing remote screen when
+    ShowControls option was set to 'no'.
+
+  - Source Code (Viewer for Windows): Refactoring of the viewer-core API for
+    future protocol extensions (e.g. new message types, authentication methods).
+  
+  - Source Code (Viewer for Windows): Changed CoreEventsAdapter interface in
+    viewer-core.
+
+----------------------------------------------------------------------
+
+* TightVNC 2.5.2 (June 26, 2012)
+
+  - Java Viewer: Introducing new full-screen mode, with optional auto-scaling,
+    auto-scrolling and a pop-up toolbar.
+
+  - Installer for Windows: Added new MSI installer properties, to automate
+    pre-setting passwords in silent mode.
+
+  - Server for Windows: Fixed a problem with querying local users on incoming
+    connections. TightVNC has a feature to let local user approve or reject
+    incoming connections. If there was no user action within a pre-configured
+    time limit, new connection will be either accepted or rejected
+    automatically. Unfortunately, the timeout setting did not work correctly in
+    previous version and that could result in infinite timeouts. That has been
+    fixed.
+
+  - Server for Windows: Fixed the Apply button in the Configuration window - it
+    stayed disabled on editing configuration settings.
+
+  - Viewer for Windows: Fixed authentication handling in RFB protocol version
+    3.7. This should resolve connectivity problems with Ubuntu systems and Vino
+    servers.
+
+  - Viewer for Windows: Fixed hang-up on changing language or keyboard layout.
+    To fix this problem, Windows message handling has been re-designed completely.
+
+  - Viewer for Windows: Fixed priority of preferred encodings. Previous version
+    could work inefficiently with servers that do not support Tight encoding,
+    because the Viewer could choose uncompressed Raw encoding instead of
+    well-compressed ZRLE.
+
+  - Viewer for Windows: Eliminated 34-character limit on hostnames in the New
+    Connection window.
+
+  - Viewer for Windows: Using correct line ending characters in cross-platform
+    clipboard transfers.
+
+  - Viewer for Windows: Introduced a number of improvements and fixes in the
+    user interface. That includes new commands in the toolbar and in the system
+    menu, and architectural changes such as restoring the option to start new
+    connections from the same Viewer instance.
+
+  - Viewer for Windows: Adjusting viewer window size on remote desktop resizing.
+
+  - Viewer for Windows: Other minor improvements and fixes.
+
+  - Source Code (Server and Viewer for Windows): Improved logging architecture.
+    The changes will not be visible to end user, but developers will appreciate
+    new logging system. There should be no more static methods and global log
+    objects, so it will be easier to reuse separate components in third-party
+    applications. Now all components work via a simple logging interface or can
+    work without logging at all.
+
+  - Source Code (Server and Viewer for Windows): Corrected build problems in
+    various combinations of build configurations and platforms, in both Visual
+    Studio 2008 and Visual Studio 2010.
+
+----------------------------------------------------------------------
+
+* TightVNC 2.5.1 (April 26, 2012)
+
+  - Installer for Windows: Proper viewer binary is now included in the 64-bit
+    installer. In the previous version, 32-bit viewer was included by mistake.
+
+  - Installer for Windows: A few text labels and warning messages have been
+    corrected.
+
+  - Server for Windows: Fixed a bug with uninitialized memory which could lead
+    to random crashes.
+
+  - Viewer for Windows: "Entering full screen" warning now includes an option
+    for not showing it next time.
+
+  - Viewer for Windows: Fixed a problem with -optionsfile command-line option
+    not working correctly unless full path was provided with the options file.
+    Also, error reporting have been improved when using -optionsfile.
+
+  - Viewer for Windows: Initial image of the remote desktop did not always
+    render correctly in full screen. Now that should be fixed.
+
+----------------------------------------------------------------------
+
+* TightVNC 2.5.0
+
+  - Installer for Windows: Parameter-based silent installation. You can
+    pre-configure TightVNC Server via MSI parameters and perform mass
+    installation via a batch file or Group Policy.
+
+  - Installer for Windows: Both 32-bit (x86) and 64-bit (x64) versions of the
+    installer are available.
+
+  - Server for Windows: Full support for 64-bit systems. Besides obvious
+    benefits of using native architecture, this allows to attach so called
+    "message hooks" to 64-bit applications. In a simple language, message hooks
+    help at detecting screen activity, so that we can get updates almost
+    immediately instead of polling the complete screen once per second or so.
+
+  - Server for Windows: Support for mirror video driver (DFMirage). This makes
+    screen reading ultra-fast in all supported versions of Windows, from Windows
+    2000 to Windows 7. DFMirage driver is a separate product, but it's free for
+    TightVNC users (and it's available commercially if needed).
+
+  - Server for Windows: Improved performance when sharing a desktop with Windows
+    Aero enabled. With Aero, each screen reading operation is expensive, and we
+    can improve performance by reading more pixels in less operations.
+
+  - Server for Windows: Improved logging. Most importantly, new version reports
+    all incoming connections to Windows Event Log. Also, logging to text files
+    has been improved - the service writes to the same log file from all its
+    child processes. There's always just one log file, so it's easier to locate
+    an error message or e-mail the log to technical support service.
+
+  - Server for Windows: New option to configure extra ports mapped to arbitrary
+    screen areas. If a client connects to such an extra port, it will be shown
+    the corresponding part of the screen only.
+
+  - Server for Windows: New command-line options to share full desktop, primary
+    monitor, selected monitor, a window, or an arbitrary rectangular area.
+
+  - Server for Windows: Optimized video processing for specific window classes.
+    You can tell TightVNC to treat certain windows as video by providing a list
+    of window class names. Once a matching window is detected, its contents will
+    be sent to clients continuously, with minimum delays.
+
+  - Viewer for Windows: Completely rewritten version, free of GPL-only source
+    code.
+
+  - Viewer for Windows: Native 64-bit version for improved performance in x64
+    systems.
+
+  - Viewer for Windows: Fast screen drawing and optimized decoders.
+
+  - Viewer for Windows: New ZRLE decoder for improved compatibility with wide
+    range of VNC-compatible servers.
+
+  - Viewer for Windows: Desktop scaling that can be easily controlled via the
+    toolbar.
+
+  - Viewer for Windows: New feature to pause screen updates. You can freeze the
+    remote desktop at any moment, e.g. to make a screenshot, examine details or
+    demonstrate the screen to other people.
+
+  - Viewer for Windows: Unicode-enabled compilation. Unlike previous versions of
+    TightVNC Viewer, this one fully supports Unicode and has no problems with
+    using multiple national languages in user input, screen labels, file names
+    etc.
+
+  - Viewer for Windows: Easily reusable source code. The viewer has been
+    redesigned from the scratch. The primary design goal was to develop a
+    "remote control SDK" and build the viewer on top of it. And we've done just
+    that. So not only we provide new version of the viewer, but we also give
+    software developers an easy way to add remote control functionality to their
+    products (both free and commercial). The resulting SDK has a simple
+    interface which hides all the complexity of the underlying protocols. It's
+    written in C++, has minimum dependencies on Windows systems and will be made
+    truly cross-platform in its future versions.
+
+  - Java Viewer: Desktop scaling that can be easily controlled via the toolbar.
+
+----------------------------------------------------------------------
+
+* TightVNC 2.1 (Java Viewer only)
+
+  - Java Viewer: Added support for various color modes. You can restrict the
+    number of colors to save traffic, or prefer a rich-color format to maximize
+    image quality. From the GUI, you can choose a color mode with 8, 64, 256,
+    65536, 16777216 colors, or select the server's native number of colors.
+    However, the core component supports any color format as allowed by the RFB
+    protocol (except palette-based modes).
+
+  - Java Viewer: Corrected negotiation of the protocol version. There was an
+    error which made TightVNC Java Viewer incompatible with Apple Screen Sharing
+    (built-in VNC-compatible server in Mac OS X). New version should be able to
+    connect to Mac OS X.
+
+  - Java Viewer: Various minor fixes and improvements.
+
+----------------------------------------------------------------------
+
+* TightVNC 2.0.4
+
+  - Server for Windows: Fixed a potential security problem which
+    could allow a logged in user to gain elevated privilegies in
+    file transfers. This problem affected Windows 2000 systems only.
+
+  - Server for Windows: CPU use was significantly reduced in idle
+    periods when there are no users connected.
+
+  - Server for Windows: Fixed a problem which resulted in wrong
+    color rendering in "big-endian" viewers (e.g. PowerPC-based
+    Mac viewers).
+
+  - Server for Windows: Fixed rendering of semi-transparent mouse
+    cursors. Previously, big black boxes could be seen instead of
+    such cursors.
+
+----------------------------------------------------------------------
+
+* TightVNC 2.0.3
+
+  - Server for Windows: Fixed a bug which prevented file transfers
+    from working properly under Windows 2000.
+
+  - Server for Windows: Introducing new "error handler" which allows
+    saving memory dumps on critical errors.
+
+  - Server for Windows: In systems with swapped left and right mouse
+    buttons, remote mouse events will be adjusted accordingly. As a
+    result, the remote mouse should work just like the local one.
+
+  - Server for Windows: Fixed a number of problems led to errors on
+    setting service passwords from the installer.
+
+  - Server for Windows: Not allowing to enter administrative passwords
+    longer than eight characters. This limitation is caused by using
+    standard DES-based VNC-compatible authentication. Previous
+    versions used only the first eight characters anyway but it was
+    possible to enter longer passwords and that could confuse users
+    who did not know about the limitation.
+
+  - Server for Windows: Fixed a problem with injecting lowercase
+    characters when CapsLock was on on the server. Previous version
+    generated uppercase characters when CapsLock was on, regardless of
+    the Shift state.
+
+  - Server for Windows: Implemented a special trick to bypass the
+    problem with generating "^6" instead of "6" when using US
+    International keyboard layout. It looks like there is a bug in
+    Windows so we could do nothing better than to cook a workaround
+    specifically for this case.
+
+  - Server for Windows: Fixed clipboard handling with multiple client
+    connections. Previously, clipboard contents might not be sent to
+    particular clients in certain circumstances.
+
+  - Server for Windows: Adjusted log verbosity levels for log messages
+    generated by the control interface connection, so that such
+    messages will not overload the log any more.
+
+  - Server for Windows: Improved support for simple RFB clients that
+    cannot handle desktop size changes.
+
+  - Server for Windows: Made minor adjustments in the user interface.
+    Specifically, the "About..." form has been cleaned up, and a typo
+    has been corrected in the Configuration window.
+
+  - Viewer for Windows: Fixed a number of problems with keyboard
+    handling: preventing modifier keys from being stuck on switching
+    to/from the viewer window; distinguishing left and right modifiers
+    properly; sending arbitrary Unicode characters even if they were
+    not defined in the original X11 protocol; and sending correct
+    codes for the keys on the numeric keypad.
+
+  - Viewer for Windows: Ctrl-Alt-Del combination should not depend on
+    current ScrollLock state (which normally toggles Alt key to Meta
+    key conversion).
+
+  - Viewer for Windows: Fixed an issue with not sending update
+    requests after choosing Minimize then Maximize on the viewer
+    window (as opposed to the Minimize/Restore sequence which always
+    worked correctly).
+
+  - Viewer for Windows: Fixed a number of problems with saving and
+    restoring connection options.
+
+  - Viewer for Windows: Fixed user interface logic in the Options
+    window. There were incorrect dependencies between
+    compression-related controls.
+
+  - Viewer for Windows: Improved phrasing for a number of error
+    messages and log records in the file transfer module.
+
+  - Source Code: Visual Studio 2010 is now supported, upgraded
+    solution and project files are included in the source
+    distribution. Versions for Visual Studio 2008 are included as
+    well.
+
+----------------------------------------------------------------------
+
+* TightVNC 2.0.2
+
+  - Server for Windows: The server could work incorrectly or even
+    crash when font size adjustment or DPI scaling feature was used.
+    New version should be fully compatible with Windows desktop
+    scaling. This fix was developed for TightVNC 2.0.1 but was not
+    included in that version due to a packaging problem.
+
+  - Server and Viewer for Windows: More fixes have been made to solve
+    problems with clipboard transfers. Both server and viewer could
+    send question characters instead of non-ASCII symbols if current
+    input language did not match the text encoding. These fixes
+    complement related changes introduced in version 2.0.1.
+
+----------------------------------------------------------------------
+
+* TightVNC 2.0.1
+
+  - Server for Windows: The server could work incorrectly or even
+    crash when font size adjustment or DPI scaling feature was used.
+    New version should be fully compatible with Windows desktop
+    scaling. [UPDATE: Due to a packaging problem this fix was not
+    included in version 2.0.1.]
+
+  - Server for Windows: Fixed log file rotation. After creating five
+    backup copies, it failed to rename old files and just overwrote
+    the most recent log file.
+
+  - Viewer for Windows: Server-to-client clipboard transfers have been
+    fixed. Characters beyond the basic ASCII set could be copied into
+    the local clipboard incorrectly.
+
+----------------------------------------------------------------------
+
+* TightVNC 2.0 (available for Windows only)
+
+  - Server and Viewer for Windows: Introducing new file transfer
+    subsystem based on new protocol extensions. Multiple files and
+    directories can be copied at once, directories are processed
+    recursively. Data compression is used to speed-up copying. Files
+    can be renamed or removed, new directories can be created. File
+    sizes are not limited by 4 Gb any more.
+
+  - Server for Windows: Implemented new architecture which separates
+    service code from the user interface. This enables service-mode
+    operation under Windows Vista and Windows 7. Also, this fixes all
+    known problems with multi-user features of modern Windows systems
+    like Fast User Switching and Terminal Services.
+
+  - Server for Windows: Screen updates have become reliable. If
+    something went wrong and the picture in the viewer is garbled,
+    incomplete or outdated, it will be recovered in reasonable time.
+    There should be no more hidden menus or destructive window
+    movements. If fast update detection methods fail, full-screen
+    polling will keep updates going.
+
+  - Server for Windows: Featuring new secure administrative interface.
+    What was called "TightVNC tray icon" in previous versions is now a
+    separate process which acts as a control interface to the TightVNC
+    service. Control interface can be optionally protected with a
+    password to make sure users cannot reconfigure or shut down the
+    service unless they know the password (or have administrator
+    privileges).
+
+  - Server for Windows: There should be no more confusion between
+    "default settings" and "user settings". In TightVNC 2.0, there is
+    only one service-mode configuration and it is not affected by any
+    per-user settings. The "Configure..." menu item of the service
+    always shows the effective configuration. From the other side,
+    TightVNC Server can be started as an application, and in that case
+    each user has his/her own configuration.
+
+  - Server for Windows: Featuring IP-based access control for incoming
+    connections. Previous versions of TightVNC did allow similar IP
+    filtering, but now everything is easily configurable. You can even
+    test the rules on specific IP addresses, prior to applying new
+    rules.
+
+  - Installer: TightVNC 2.0 distribution has been packaged with new
+    installer. It's smarter and more efficient. It tries to prevent
+    reboots whenever possible. It invites to set passwords so that
+    TightVNC Server would be ready to work right at the moment of
+    finishing the installation. From the other side, it can operate
+    silently (when run with /S option in the command line). Finally,
+    the complete self-installing TightVNC package (both server and
+    viewer parts, and the uninstall tool) is only 550 kilobytes in
+    size.
+
+  - Server and Viewer for Windows: Keyboard handling has been
+    improved. Older versions of TightVNC had problems with passing
+    characters that do not fit in the Latin-1 code space. TightVNC 2.0
+    adds full support for different national codepages and keyboard
+    layouts.
+
+  - This list of changes is not full. TightVNC Server 2.0 for Windows
+    has been completely rewritten by the TightVNC team. It does not
+    include old TightVNC 1.3 code. So the right answer to the "What's
+    New?" question must be "Everything!".
+
+----------------------------------------------------------------------
+

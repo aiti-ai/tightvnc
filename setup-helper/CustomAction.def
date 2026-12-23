@@ -1,0 +1,9 @@
+﻿LIBRARY "setup-helper"
+
+EXPORTS
+
+AllowSas
+PrepareSharedLogDirectories
+SetRfbPassword
+SetControlPassword
+SetViewOnlyPassword
