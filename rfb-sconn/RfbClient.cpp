@@ -42,6 +42,7 @@ RfbClient::RfbClient(NewConnectionEvents *newConnectionEvents,
                      const ViewPortState *constViewPort,
                      const ViewPortState *dynViewPort,
                      int idleTimeout,
+                     bool useDynViewPort,
                      LogWriter *log)
 : m_socket(socket), // now we own the socket
   m_newConnectionEvents(newConnectionEvents),
@@ -61,6 +62,7 @@ RfbClient::RfbClient(NewConnectionEvents *newConnectionEvents,
   m_constViewPort(constViewPort, log),
   m_dynamicViewPort(dynViewPort, log),
   m_idleTimer(idleTimeout), m_idleTimeout(idleTimeout),
+  m_useDynViewPort(useDynViewPort),
   m_log(log)
 {
 }
@@ -392,6 +394,10 @@ Rect RfbClient::getViewPortRect(const Dimension *fbDimension)
 {
   AutoLock al(&m_viewPortMutex);
   m_constViewPort.update(fbDimension);
+  if (!m_useDynViewPort) {
+    // A fixed view port (extra RFB server) already describes what to share.
+    return m_constViewPort.getViewPortRect();
+  }
   m_dynamicViewPort.update(fbDimension);
 
   return m_constViewPort.getViewPortRect().intersection(
@@ -404,7 +410,7 @@ void RfbClient::getViewPortInfo(const Dimension *fbDimension, Rect *resultRect,
   AutoLock al(&m_viewPortMutex);
 
   *resultRect = getViewPortRect(fbDimension);
-  *shareApp = m_dynamicViewPort.getOnlyApplication();
+  *shareApp = m_useDynViewPort && m_dynamicViewPort.getOnlyApplication();
   if (*shareApp) {
     m_dynamicViewPort.getApplicationRegion(shareAppRegion);
   }

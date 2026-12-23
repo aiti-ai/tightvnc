@@ -113,13 +113,17 @@ void WindowsUserInput::setMouseEvent(const Point newPos, UINT8 keyFlag)
 
   m_prevKeyFlag = keyFlag;
 
-  // Normilize pointer position
-  UINT16 desktopWidth = GetSystemMetrics(SM_CXSCREEN);
-  UINT16 desktopHeight = GetSystemMetrics(SM_CYSCREEN);
-  int fbOffsetX = GetSystemMetrics(SM_XVIRTUALSCREEN);
-  int fbOffsetY = GetSystemMetrics(SM_YVIRTUALSCREEN);
-  INT32 x = (INT32)((newPos.x + fbOffsetX) * 65535 / (desktopWidth - 1));
-  INT32 y = (INT32)((newPos.y + fbOffsetY)* 65535 / (desktopHeight - 1));
+  // Normalize the pointer position. Absolute coordinates are mapped to the
+  // whole virtual desktop only when MOUSEEVENTF_VIRTUALDESK is set, so the
+  // normalizing divisor must be the virtual screen size. The frame buffer
+  // origin is the virtual screen origin, so newPos is already relative to it
+  // and the primary screen size must not be used here: that is wrong as soon
+  // as more than one monitor is attached.
+  dwFlags |= MOUSEEVENTF_VIRTUALDESK;
+  int desktopWidth = GetSystemMetrics(SM_CXVIRTUALSCREEN);
+  int desktopHeight = GetSystemMetrics(SM_CYVIRTUALSCREEN);
+  INT32 x = (INT32)(newPos.x * 65535 / (desktopWidth - 1));
+  INT32 y = (INT32)(newPos.y * 65535 / (desktopHeight - 1));
 
   INPUT input;
   memset(&input, 0, sizeof(INPUT));

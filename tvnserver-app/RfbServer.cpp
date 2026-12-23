@@ -32,6 +32,7 @@ RfbServer::RfbServer(const TCHAR *bindHost, unsigned short bindPort,
                      const Rect *viewPort)
 : TcpServer(bindHost, bindPort, false, lockAddr),
   m_clientManager(clientManager),
+  m_hasFixedViewPort(viewPort != 0),
   m_log(log)
 {
   if (viewPort != 0) {
@@ -86,7 +87,11 @@ void RfbServer::onAcceptConnection(SocketIPv4 *socket)
 
     SocketIPv4 *clientSocket = socket;
     socket = 0; // addNewConnection owns the socket even if startup fails.
-    m_clientManager->addNewConnection(clientSocket, &m_viewPort, false, false);
+    // The view port of an extra RFB server is fixed by its port mapping, so
+    // it must not be constrained by the dynamic view port of the main server
+    // (the "share only" selection made from the control application).
+    m_clientManager->addNewConnection(clientSocket, &m_viewPort, false, false,
+                                      !m_hasFixedViewPort);
 
   } catch (Exception &ex) {
     delete socket;

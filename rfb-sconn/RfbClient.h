@@ -66,6 +66,7 @@ public:
             const ViewPortState *constViewPort,
             const ViewPortState *dynViewPort,
             int idleTimeout,
+            bool useDynViewPort,
             LogWriter *log);
   virtual ~RfbClient();
 
@@ -134,6 +135,9 @@ private:
 
   ViewPort m_constViewPort;
   ViewPort m_dynamicViewPort;
+  // False for clients of extra RFB servers: their view port is fixed by the
+  // port mapping and must not follow the "share only" selection.
+  bool m_useDynViewPort;
   LocalMutex m_viewPortMutex;
 
   UpdateSender *m_updateSender;

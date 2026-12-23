@@ -386,7 +386,8 @@ StringStorage RfbClientManager::getBanListString()
 
 void RfbClientManager::addNewConnection(SocketIPv4 *socket,
                                         ViewPortState *constViewPort,
-                                        bool viewOnly, bool isOutgoing)
+                                        bool viewOnly, bool isOutgoing,
+                                        bool useDynViewPort)
 {
   RfbClient *client = 0;
   try {
@@ -416,6 +417,7 @@ void RfbClientManager::addNewConnection(SocketIPv4 *socket,
                            constViewPort,
                            &m_dynViewPort,
                            timeout,
+                           useDynViewPort,
                            m_log);
     m_nonAuthClientList.push_back(client);
     if (!client->resume()) {
