@@ -1,4 +1,4 @@
-# tightvnc-server (aiti fork, 2.8.91)
+# tightvnc (aiti fork, 2.8.91)
 
 English · [简体中文](./README.zh-CN.md)
 

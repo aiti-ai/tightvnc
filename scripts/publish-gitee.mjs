@@ -8,8 +8,8 @@
  * the Gitee release as the mirror.
  *
  * Usage:
- *   node scripts/publish-gitee.mjs --tag v2.7.10-aiti.1 --repo aiti-ai/tightvnc-server \
- *     [--gh-repo aiti-ai/tightvnc-server] [--assets dist] [--body-file RELEASE.md]
+ *   node scripts/publish-gitee.mjs --tag v2.7.10-aiti.1 --repo aiti-ai/tightvnc \
+ *     [--gh-repo aiti-ai/tightvnc] [--assets dist] [--body-file RELEASE.md]
  *
  * Env:
  *   AITI_GITEE_TOKEN  Gitee personal access token (required, scope: projects)

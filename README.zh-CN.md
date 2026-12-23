@@ -1,4 +1,4 @@
-# tightvnc-server（aiti fork，2.8.91）
+# tightvnc（aiti fork，2.8.91）
 
 TightVNC **2.8.91** 服务端源码（2.x 线最后一个 GPL 版本，来自
 <https://www.tightvnc.com/download/2.8.91/tightvnc-2.8.91-src-gpl.zip>），加上 aiti 补丁系列。

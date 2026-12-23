@@ -78,7 +78,7 @@ jobs:
         env:
           AITI_GITEE_TOKEN: ${{ secrets.AITI_GITEE_TOKEN }}
           TAG: ${{ github.event_name == 'workflow_dispatch' && inputs.tag || github.ref_name }}
-          GITEE_REPO: aiti-ai/tightvnc-server
+          GITEE_REPO: aiti-ai/tightvnc
           GH_REPO: ${{ github.repository }}
         run: |
           if [ -z "$AITI_GITEE_TOKEN" ]; then

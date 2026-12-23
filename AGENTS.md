@@ -1,4 +1,4 @@
-# AGENTS.md — tightvnc-server fork maintenance rules
+# AGENTS.md — tightvnc fork maintenance rules
 
 This repository is a self-maintained fork of the [TightVNC](https://www.tightvnc.com/) 2.x GPL
 source (GPLv2, see `LICENSE.txt`). Upstream has no GitHub repository: the official source is
