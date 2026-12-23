@@ -41,14 +41,21 @@ PortMappingRect::~PortMappingRect()
 
 void PortMappingRect::toString(StringStorage *string) const
 {
-  string->format(_T("%dx%d+%d+%d"), right - left, bottom - top, left, top);
+  // Use %+d so that negative screen coordinates (monitors to the left of or
+  // above the primary display) are emitted with an explicit '-' sign and can
+  // be round-tripped through the configuration.
+  string->format(_T("%dx%d%+d%+d"), right - left, bottom - top, left, top);
 }
 
 bool PortMappingRect::parse(const TCHAR *string, PortMappingRect *out)
 {
   int width, height, x, y;
   TCHAR c;
-  if (_stscanf(string, _T("%dx%d+%d+%d%c"), &width, &height, &x, &y, &c) != 4) {
+  // %d already consumes an optional leading sign, so both "+X+Y" (the legacy
+  // format) and "-X-Y" (monitors located at negative screen coordinates) are
+  // accepted. The trailing %c is a garbage detector: a well-formed string
+  // yields exactly 4 assignments.
+  if (_stscanf(string, _T("%dx%d%d%d%c"), &width, &height, &x, &y, &c) != 4) {
     return false;
   }
   if (width < 0 || height < 0) {
