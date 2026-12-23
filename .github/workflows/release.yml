@@ -74,7 +74,25 @@ jobs:
           files: dist/*
           generate_release_notes: true
 
-      - name: Mirror the release to Gitee
+  # Mirror the release into the Gitee repo (the fallback download channel for CN
+  # networks). Best-effort: a failed mirror never fails the release itself.
+  gitee-mirror:
+    needs: release
+    # Self-hosted runner in the CN network (same label as aiti-ai): uploading to
+    # Gitee from a GitHub-hosted runner is slow and times out per file.
+    runs-on: [self-hosted, self-ubuntu25]
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: scripts
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          path: dist
+          merge-multiple: true
+
+      - name: Publish Gitee mirror
         env:
           AITI_GITEE_TOKEN: ${{ secrets.AITI_GITEE_TOKEN }}
           TAG: ${{ github.event_name == 'workflow_dispatch' && inputs.tag || github.ref_name }}
@@ -86,3 +104,20 @@ jobs:
             exit 0
           fi
           node scripts/publish-gitee.mjs --tag "$TAG" --repo "$GITEE_REPO" --gh-repo "$GH_REPO" --assets dist
+
+      # Creating a Gitee release auto-tags its main with a lightweight tag;
+      # overwrite it with the real annotated tag from GitHub.
+      - name: Sync release tag to Gitee
+        env:
+          AITI_GITEE_TOKEN: ${{ secrets.AITI_GITEE_TOKEN }}
+          TAG: ${{ github.event_name == 'workflow_dispatch' && inputs.tag || github.ref_name }}
+        run: |
+          if [ -z "$AITI_GITEE_TOKEN" ]; then exit 0; fi
+          git fetch --no-tags --depth=1 origin "+refs/tags/$TAG:refs/tags/$TAG"
+          LOCAL=$(git rev-parse "refs/tags/$TAG")
+          REMOTE=$(git ls-remote "https://git:${AITI_GITEE_TOKEN}@gitee.com/aiti-ai/tightvnc.git" "refs/tags/$TAG" | cut -f1)
+          if [ "$LOCAL" = "$REMOTE" ]; then
+            echo "Gitee tag already points at $LOCAL - nothing to sync"
+            exit 0
+          fi
+          git push --force "https://git:${AITI_GITEE_TOKEN}@gitee.com/aiti-ai/tightvnc.git" "refs/tags/$TAG:refs/tags/$TAG"
