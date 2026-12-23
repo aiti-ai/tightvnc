@@ -90,9 +90,15 @@ public:
   // will be run.
   void setDynViewPort(const ViewPortState *dynViewPort);
 
-  // FIXME: Place comment for this method here.
+  // Adds a new client connection.
+  // useDynViewPort: if true the client view port is also constrained by the
+  // dynamic view port ("share only" selection made from the control
+  // application). Extra RFB servers that are bound to a fixed screen region
+  // pass false, otherwise a selection made for the main server would crop
+  // their regions away.
   void addNewConnection(SocketIPv4 *socket, ViewPortState *constViewPort,
-                        bool viewOnly, bool isOutgoing);
+                        bool viewOnly, bool isOutgoing,
+                        bool useDynViewPort = true);
 
 protected:
   // Listen functions

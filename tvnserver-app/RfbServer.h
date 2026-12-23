@@ -78,6 +78,12 @@ protected:
    */
   ViewPortState m_viewPort;
 
+  /**
+   * True if the view port was specified explicitly (extra RFB server), so
+   * the dynamic view port selection must not be applied to its clients.
+   */
+  bool m_hasFixedViewPort;
+
 private:
   LogWriter *m_log;
 };

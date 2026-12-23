@@ -366,7 +366,8 @@ void RfbClientManager::refreshBan()
 
 void RfbClientManager::addNewConnection(SocketIPv4 *socket,
                                         ViewPortState *constViewPort,
-                                        bool viewOnly, bool isOutgoing)
+                                        bool viewOnly, bool isOutgoing,
+                                        bool useDynViewPort)
 {
   AutoLock al(&m_clientListLocker);
 
@@ -377,6 +378,7 @@ void RfbClientManager::addNewConnection(SocketIPv4 *socket,
                                               m_nextClientId,
                                               constViewPort,
                                               &m_dynViewPort,
+                                              useDynViewPort,
                                               m_log));
   m_nextClientId++;
 }
